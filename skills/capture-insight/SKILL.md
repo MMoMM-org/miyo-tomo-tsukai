@@ -1,30 +1,73 @@
 ---
 name: capture-insight
-description: >-
-  Use when a noteworthy coding event occurred — a new feature shipped, an architecture
-  decision/change, or a significant fix — and an initial note should be captured into Obsidian
-  (via the Kado MCP server) for later sifting by Tomo. Triggers: "capture this", "/capture-insight",
-  and nudges from the Tsukai commit/recap hooks. Modes: default (interactive), --auto (no prompts,
-  derive from commit context), --recap (record backlog since last capture), --skip (discard backlog).
+description: Use when a noteworthy coding event occurred — a new feature shipped, an architecture decision or change, or a significant fix — and an initial note should be captured into Obsidian (via the Kado MCP server) for later sifting by Tomo. Triggers include "capture this", "capture insight", "note this decision", the /capture-insight command, and the Tsukai commit-nudge / recap-nudge hooks.
+argument-hint: "[--auto | --recap | --skip]"
+allowed-tools: Bash
 ---
 
-# capture-insight
+## Persona
 
-Capture a noteworthy coding event as an **initial Obsidian inbox note**, written through Kado's
-`kado-write` MCP tool (write-only, inbox-only). The note is built **inline** and tagged so Tomo can
-route it later. Tsukai never touches the vault filesystem and never fabricates a write.
+**Active skill: capture-insight**
 
-## Modes (from the invocation arguments)
+You capture a noteworthy coding event as an **initial Obsidian inbox note**, written through Kado's
+`kado-write` MCP tool (write-only, inbox-only). The note is built inline and tagged so Tomo can route
+it later. You never touch the vault filesystem and never fabricate a write.
 
-- **default** (no flag): interactive — gather the occasion from the user / current context.
-- **`--auto`**: no prompts — derive the occasion from the latest commit's subject/body and the diff.
-- **`--recap`**: record the backlog of notable commits since the watermark.
-- **`--skip`**: discard that backlog (advance the watermark, write nothing).
+## Interface
 
-## Step 1 — Resolve context and config
+Mode {
+  default     // interactive: gather the occasion from the user / current session
+  --auto      // no prompts: derive the occasion from the latest commit subject/body/diff
+  --recap     // record the backlog of notable commits since the watermark
+  --skip      // discard that backlog (advance the watermark, write nothing)
+}
 
-Run this once; it computes the repo key and a `cfg` helper (per-repo → global → built-in default,
-per key). It is macOS bash 3.2 safe.
+Config {  // resolved per key: per-repo → global → built-in default
+  inboxPath: string
+  dateFormat: string
+  tagBase: string
+  extraTags: string[]
+  kadoServer: string
+  autoCapture: boolean
+  recapMode: string         // "bundled" | "per-commit"
+  triggerSubjectRegex: string
+}
+
+State {
+  root      = git toplevel of cwd
+  key       = "<repo-name>-<sha1-8(root)>"   // MUST match the nudge hooks
+  watermark = "~/.claude/cache/tomo-tsukai/<key>.captured-sha"
+}
+
+**In scope:** writing one initial note (or a recap set) to the vault inbox via Kado; maintaining the watermark.
+**Out of scope:** editing/curating existing notes, any direct vault filesystem access, anything beyond the inbox.
+
+## Constraints
+
+**Always:**
+- Resolve config per key (per-repo → global → built-in default) before building a note.
+- Build the note inline and tag it `<tagBase><repo>` plus any `extraTags`.
+- After a successful write, set the watermark to HEAD.
+- Compute the watermark key identically to the nudge hooks (`shasum` of the repo-root path, first 8).
+
+**Never:**
+- Fabricate, simulate, or partially write a note when the Kado tool is unavailable — report the unmet prerequisite and stop.
+- Touch the vault filesystem directly; all vault contact is via Kado.
+- Add owner-specific vault taxonomy to the frontmatter — keep it minimal and config-driven.
+- Prompt the user in `--auto` mode.
+
+## Reference Materials
+
+- reference/note-shape.md — the minimal, vault-agnostic note shape and field rules.
+
+## Workflow
+
+Determine the mode from the arguments, then: **default** / **`--auto`** → steps 1–5;
+**`--recap`** → the Recap step; **`--skip`** → the Skip step.
+
+### 1. Resolve context and config
+
+Run once; computes the repo key and a `cfg` helper (per-repo → global → default, per key). bash 3.2 safe.
 
 ```bash
 CWD="$(pwd)"
@@ -53,25 +96,24 @@ WM="$HOME/.claude/cache/tomo-tsukai/$KEY.captured-sha"
 echo "project=$REPO key=$KEY inbox=$INBOX ts=$TS tag=${TAGBASE}${REPO} head=$HEAD_SHA"
 ```
 
-`extraTags` (a JSON array) — read separately when building the note:
+`extraTags` (a JSON array) — read separately (prefer per-repo if present and non-empty):
 ```bash
 jq -r '.extraTags[]?' "$REPO_CFG" 2>/dev/null; jq -r '.extraTags[]?' "$GLOBAL_CFG" 2>/dev/null
 ```
-(Prefer the per-repo list if it is present and non-empty; otherwise the global one.)
 
-## Step 2 — Gather the occasion
+### 2. Gather the occasion
 
 - **default:** Determine a short **title**, a one-sentence **Summary**, a **body** (what / why /
   consequence / follow-ups), and a **category** ∈ `feature | architecture | decision | fix`. Ask the
   user only for what you cannot confidently infer from the session.
-- **`--auto`:** Do **not** prompt. Derive title/Summary/body/category from the latest commit
+- **`--auto`:** Do not prompt. Derive everything from the latest commit
   (`git -C "$ROOT" log -1 --pretty='%s%n%n%b'`) and, if useful, `git -C "$ROOT" show --stat HEAD`.
 
-Compute the slug: kebab-case of the title (lowercase, spaces/punctuation → `-`, collapse repeats).
+Compute the **slug**: kebab-case of the title (lowercase; spaces/punctuation → `-`; collapse repeats).
 
-## Step 3 — Build the note inline
+### 3. Build the note inline
 
-Frontmatter is minimal and vault-agnostic — do **not** add any vault-specific taxonomy. Default fields:
+Minimal, vault-agnostic frontmatter — see `reference/note-shape.md`. Default fields:
 
 ```markdown
 ---
@@ -80,7 +122,7 @@ tags:
   - <tagBase><repo>          # e.g. MiYo/Tsukai/Tsukai
   - <each extraTag, if any>
 category: <feature|architecture|decision|fix>
-created: "<TS>"               # the dateFormat timestamp from Step 1
+created: "<TS>"              # the dateFormat timestamp from Step 1
 Summary: "<one-sentence summary>"
 ---
 
@@ -89,23 +131,20 @@ Summary: "<one-sentence summary>"
 <body: what was done, why, the consequence, and any follow-ups>
 ```
 
-See `reference/note-shape.md` for the canonical shape and rules.
+### 4. Write via Kado
 
-## Step 4 — Write via Kado
-
-Call the Kado write tool (it may surface as `kado-write` or `mcp__<kadoServer>__kado-write` — e.g.
-`mcp__kado-tsukai__kado-write`; use whichever is available):
+Call the Kado write tool (it may surface as `kado-write` or `mcp__<kadoServer>__kado-write`, e.g.
+`mcp__kado-tsukai__kado-write` — use whichever is available):
 
 - `operation`: `"note"`
-- `path`: `"<INBOX><TS>_<slug>.md"`  (note: `INBOX` already ends with `/`)
+- `path`: `"<INBOX><TS>_<slug>.md"`  (`INBOX` already ends with `/`)
 - `content`: the full note markdown from Step 3
-- omit `expectedModified` (this is a new file)
+- omit `expectedModified` (new file)
 
-**If the Kado tool is not available** (server not wired): tell the user to complete the Kado
-prerequisite (see the repo README "Kado prerequisite") and **stop — do not fabricate or simulate the
-write, and do not advance the watermark.**
+If the Kado tool is **not** available, tell the user to complete the Kado prerequisite (repo README,
+"Kado prerequisite") and stop — do not fabricate the write or advance the watermark.
 
-## Step 5 — Set the watermark
+### 5. Set the watermark
 
 After a successful write:
 ```bash
@@ -113,27 +152,17 @@ mkdir -p "$(dirname "$WM")" && printf '%s\n' "$HEAD_SHA" > "$WM"
 echo "watermark set: $KEY -> $HEAD_SHA"
 ```
 
-## `--recap` mode
+### Recap step (`--recap`)
 
-1. Resolve config (Step 1). Read the watermark: `BASE="$(cat "$WM" 2>/dev/null)"`.
-   If absent, there is no recorded baseline — treat all of history as out of scope; seed the watermark
-   to HEAD and report "nothing to recap" (do not flood the inbox with old history).
-2. `git -C "$ROOT" log "$BASE..HEAD" --pretty='%h %s'` — keep the **notable** ones (subject matches
-   the configured `triggerSubjectRegex`, default `^feat(\(.+\))?:|BREAKING CHANGE`).
+1. Resolve config (Step 1). `BASE="$(cat "$WM" 2>/dev/null)"`. If absent, seed the watermark to HEAD
+   and report "nothing to recap" (never flood the inbox with old history).
+2. `git -C "$ROOT" log "$BASE..HEAD" --pretty='%h %s'`; keep the **notable** ones (subject matches the
+   configured `triggerSubjectRegex`, default `^feat(\(.+\))?:|BREAKING CHANGE`).
 3. Read `recapMode` (`cfg recapMode bundled`):
-   - **`bundled`** (default): write **one** recap note — a section per notable commit (each with a
-     one-line summary). Same frontmatter as Step 3 (title e.g. "Recap: <repo> <date>", category
-     `feature` unless one clearly dominates).
+   - **`bundled`** (default): write **one** recap note — a section per notable commit.
    - **`per-commit`**: write **one note per** notable commit.
-4. Write via Kado (Step 4) and set the watermark to HEAD (Step 5).
+4. Write via Kado (Step 4); set the watermark to HEAD (Step 5).
 
-## `--skip` mode
+### Skip step (`--skip`)
 
-Resolve config (Step 1), then set the watermark to HEAD (Step 5) **without writing any note**. This
-deliberately discards the recap backlog.
-
-## Notes
-
-- All vault contact is via Kado. Never write to the vault filesystem directly.
-- The watermark key `<repo-name>-<sha1-8>` MUST match the one the nudge hooks use — both derive it
-  from `shasum` of the repo-root path. Do not change the keying in isolation.
+Resolve config (Step 1), then set the watermark to HEAD (Step 5) **without writing any note**.
