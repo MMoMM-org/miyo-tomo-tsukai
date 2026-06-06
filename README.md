@@ -132,7 +132,7 @@ local state is metadata only (a watermark SHA + your config). See the MiYo const
 - [Installation](docs/installation.md)
 - [Configuration](docs/configuration.md)
 - [Usage](docs/usage.md)
-- [Troubleshooting](docs/troubleshooting.md) — TODO: Help a user recover from common failure modes (Kado not wired, nudges not firing, write rejected) without reaching the author.
+- [Troubleshooting](docs/troubleshooting.md)
 <!-- doc-product:documentation:end -->
 
 ## License
