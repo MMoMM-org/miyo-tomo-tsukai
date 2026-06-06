@@ -16,8 +16,10 @@ CWD="$(printf '%s' "$INPUT" | jq -r '.cwd // empty' 2>/dev/null)"
 ROOT="$(git -C "$CWD" rev-parse --show-toplevel 2>/dev/null)" || exit 0
 [ -n "$ROOT" ] || exit 0
 
+# _sha1 MUST stay identical across the skill, both hooks, and install (lib.sh) so the key matches.
+_sha1() { if command -v shasum >/dev/null 2>&1; then shasum; else sha1sum; fi; }
 REPO="$(basename "$ROOT")"
-KEY="$REPO-$(printf '%s' "$ROOT" | shasum | cut -c1-8)"
+KEY="$REPO-$(printf '%s' "$ROOT" | _sha1 | cut -c1-8)"
 CACHE="$HOME/.claude/cache/tomo-tsukai"
 mkdir -p "$CACHE" 2>/dev/null || exit 0
 WM="$CACHE/$KEY.captured-sha"

@@ -73,8 +73,10 @@ Run once; computes the repo key and a `cfg` helper (per-repo → global → defa
 CWD="$(pwd)"
 ROOT="$(git -C "$CWD" rev-parse --show-toplevel 2>/dev/null)"
 [ -n "$ROOT" ] || { echo "capture-insight: not inside a git repo — aborting."; exit 1; }
+# _sha1 MUST stay identical across the skill, both hooks, and install (lib.sh) so the key matches.
+_sha1() { if command -v shasum >/dev/null 2>&1; then shasum; else sha1sum; fi; }
 REPO="$(basename "$ROOT")"
-KEY="$REPO-$(printf '%s' "$ROOT" | shasum | cut -c1-8)"
+KEY="$REPO-$(printf '%s' "$ROOT" | _sha1 | cut -c1-8)"
 GLOBAL_CFG="$HOME/.claude/tomo-tsukai/global-config.json"
 REPO_CFG="$HOME/.claude/tomo-tsukai/repos/$KEY.json"
 

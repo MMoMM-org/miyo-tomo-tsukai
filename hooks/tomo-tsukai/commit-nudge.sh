@@ -27,8 +27,10 @@ MSG="$(git -C "$ROOT" log -1 --pretty=%B 2>/dev/null)" || exit 0
 [ -n "$MSG" ] || exit 0
 
 # --- config resolution: per-repo -> global -> default (per key) ---
+# _sha1 MUST stay identical across the skill, both hooks, and install (lib.sh) so the key matches.
+_sha1() { if command -v shasum >/dev/null 2>&1; then shasum; else sha1sum; fi; }
 REPO="$(basename "$ROOT")"
-KEY="$REPO-$(printf '%s' "$ROOT" | shasum | cut -c1-8)"
+KEY="$REPO-$(printf '%s' "$ROOT" | _sha1 | cut -c1-8)"
 GLOBAL_CFG="$HOME/.claude/tomo-tsukai/global-config.json"
 REPO_CFG="$HOME/.claude/tomo-tsukai/repos/$KEY.json"
 _cfg() { # _cfg <key> <default>

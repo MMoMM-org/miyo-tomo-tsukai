@@ -27,19 +27,22 @@ tsk_require_jq() {
   command -v jq >/dev/null 2>&1 || { echo "ERROR: jq is required but not found in PATH." >&2; return 1; }
 }
 
-# --- splash (Tomo-style) ---
+# --- sha1 with fallback (shasum on macOS, sha1sum elsewhere) ---
+# MUST stay byte-identical to the _sha1 used by the skill + both hooks so the repo key matches.
+tsk_sha1() { if command -v shasum >/dev/null 2>&1; then shasum; else sha1sum; fi; }
+
+# --- splash (Tomo-style; left-bordered to avoid CJK double-width misalignment) ---
 tsk_splash() {
   ver="$(cat "$TSK_SRC_ROOT/VERSION" 2>/dev/null || echo '?')"
   printf '\n'
-  printf '   ╔══════════════════════════════════╗\n'
-  printf '   ║   友使い   Tomo Tsukai   v%-7s ║\n' "$ver"
-  printf '   ║   capture-insight toolkit        ║\n'
-  printf '   ╚══════════════════════════════════╝\n\n'
+  printf '  ╭─ Tomo Tsukai 友使い ───────────────\n'
+  printf '  │  capture-insight toolkit · v%s\n' "$ver"
+  printf '  ╰────────────────────────────────────\n\n'
 }
 
 # --- repo key: <repo-name>-<sha1-8(root)> (matches the skill + hooks) ---
 tsk_repo_key() { # <repo-root>
-  printf '%s-%s' "$(basename "$1")" "$(printf '%s' "$1" | shasum | cut -c1-8)"
+  printf '%s-%s' "$(basename "$1")" "$(printf '%s' "$1" | tsk_sha1 | cut -c1-8)"
 }
 
 # --- built-in config defaults (single source = config/config.example.json) ---
@@ -95,9 +98,9 @@ tsk_remove_hook() { # <settings-file> <command>
 }
 
 # --- MCP server entry (object key → idempotent overwrite, siblings preserved) ---
-tsk_mcp_token() { # prints existing kado-tsukai bearer token (without "Bearer "), if any
+tsk_mcp_token() { # <server-name> — prints its existing bearer token (without "Bearer "), if any
   [ -f "$TSK_MCP_FILE" ] || return 0
-  jq -r '.mcpServers["kado-tsukai"].headers.Authorization // empty | sub("^Bearer ";"")' "$TSK_MCP_FILE" 2>/dev/null
+  jq -r --arg n "$1" '.mcpServers[$n].headers.Authorization // empty | sub("^Bearer ";"")' "$TSK_MCP_FILE" 2>/dev/null
 }
 
 tsk_write_mcp() { # <server-name> <url> <token>

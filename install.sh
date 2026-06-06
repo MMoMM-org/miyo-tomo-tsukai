@@ -124,7 +124,7 @@ if [ "$INTERACTIVE" -eq 1 ]; then
   KTOKEN="$(ask_secret 'Kado token (write-scoped, inbox-only; hidden)')"
 fi
 if [ -n "$KTOKEN" ]; then
-  EXISTING="$(tsk_mcp_token)"
+  EXISTING="$(tsk_mcp_token "$KSERVER")"
   if [ -n "$EXISTING" ] && [ "$EXISTING" != "$KTOKEN" ]; then
     _c="$(ask "An existing '$KSERVER' token differs — overwrite? (yes/no)" 'no')"
     case "$_c" in yes|y) : ;; *) echo "Kept existing MCP token; skipping MCP write." >&2; KTOKEN="" ;; esac
@@ -133,7 +133,7 @@ fi
 if [ -n "$KTOKEN" ]; then
   tsk_write_mcp "$KSERVER" "http://${KHOST:-127.0.0.1}:${KPORT:-23026}/mcp" "$KTOKEN"
   echo "✓ Wrote mcpServers.$KSERVER → $TSK_MCP_FILE (one host target)"
-elif [ -n "$(tsk_mcp_token)" ]; then
+elif [ -n "$(tsk_mcp_token "$KSERVER")" ]; then
   echo "✓ Existing mcpServers.$KSERVER kept in $TSK_MCP_FILE"
 else
   echo "⚠ No Kado token provided — MCP server '$KSERVER' not wired. See README \"Kado prerequisite\"."

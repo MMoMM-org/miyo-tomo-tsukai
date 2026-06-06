@@ -96,6 +96,15 @@ Layered: a per-repo config overrides the global config, which overrides built-in
 ~/.claude.json  →  mcpServers.kado-tsukai
 ```
 
+## Tests
+
+```bash
+./test/run-tests.sh   # no Kado required — exercises hooks + install/update/uninstall lifecycle
+```
+
+Runs against a throwaway `HOME` and temp git repos; covers the nudge behavior matrix and the full
+lifecycle (idempotent merges, foreign hook/MCP preservation, clean uninstall). Exit 0 = all pass.
+
 ## Verifying end-to-end (host)
 
 The hooks and lifecycle scripts are covered by automated checks, but the live Kado round-trip can
