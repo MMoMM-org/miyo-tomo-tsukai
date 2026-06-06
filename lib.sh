@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# lib.sh — shared helpers for Tsukai install/update/uninstall.
+#
+# Why: one place for paths, the repo-key scheme, idempotent JSON merges (hooks + MCP),
+# config read/write, and the splash. Sourced by install.sh / update.sh / uninstall.sh.
+# macOS bash 3.2 safe; all JSON via jq.
+#
+# Caller must set TSK_SRC_ROOT (the Tsukai repo root) before sourcing.
+
+# --- deployed-artifact + state locations ---
+TSK_DIR="$HOME/.claude/tomo-tsukai"
+TSK_GLOBAL_CFG="$TSK_DIR/global-config.json"
+TSK_REPOS_DIR="$TSK_DIR/repos"
+TSK_VERSION_FILE="$TSK_DIR/.version"
+TSK_CACHE="$HOME/.claude/cache/tomo-tsukai"
+TSK_SKILL_DEST="$HOME/.claude/skills/capture-insight"
+TSK_HOOKS_DEST="$HOME/.claude/hooks/tomo-tsukai"
+TSK_SETTINGS_GLOBAL="$HOME/.claude/settings.json"
+TSK_MCP_FILE="$HOME/.claude.json"
+
+# Hook commands as registered in settings (literal $HOME — Claude Code expands it).
+TSK_COMMIT_CMD='$HOME/.claude/hooks/tomo-tsukai/commit-nudge.sh'
+TSK_RECAP_CMD='$HOME/.claude/hooks/tomo-tsukai/recap-nudge.sh'
+
+# --- prerequisites ---
+tsk_require_jq() {
+  command -v jq >/dev/null 2>&1 || { echo "ERROR: jq is required but not found in PATH." >&2; return 1; }
+}
+
+# --- splash (Tomo-style) ---
+tsk_splash() {
+  ver="$(cat "$TSK_SRC_ROOT/VERSION" 2>/dev/null || echo '?')"
+  printf '\n'
+  printf '   ╔══════════════════════════════════╗\n'
+  printf '   ║   友使い   Tomo Tsukai   v%-7s ║\n' "$ver"
+  printf '   ║   capture-insight toolkit        ║\n'
+  printf '   ╚══════════════════════════════════╝\n\n'
+}
+
+# --- repo key: <repo-name>-<sha1-8(root)> (matches the skill + hooks) ---
+tsk_repo_key() { # <repo-root>
+  printf '%s-%s' "$(basename "$1")" "$(printf '%s' "$1" | shasum | cut -c1-8)"
+}
+
+# --- built-in config defaults (single source = config/config.example.json) ---
+tsk_default() { # <key>
+  jq -r --arg k "$1" '.[$k] | if type=="array" then (join(",")) else tostring end' \
+    "$TSK_SRC_ROOT/config/config.example.json" 2>/dev/null
+}
+
+# value from an existing config file (for prefilling prompts), array → CSV
+tsk_cfg_file_get() { # <file> <key>
+  [ -f "$1" ] || return 0
+  jq -r --arg k "$2" '.[$k] // empty | if type=="array" then (join(",")) else tostring end' "$1" 2>/dev/null
+}
+
+# --- write a config file (global or per-repo) from gathered values ---
+tsk_write_config() { # <file> <inboxPath> <dateFormat> <tagBase> <extraCSV> <kadoServer> <autoBool> <recapMode> <regex>
+  f="$1"
+  extra="$(printf '%s' "$5" | jq -R 'split(",") | map(gsub("^[ ]+|[ ]+$";"")) | map(select(length>0))')"
+  mkdir -p "$(dirname "$f")" 2>/dev/null
+  jq -n --arg inboxPath "$2" --arg dateFormat "$3" --arg tagBase "$4" \
+        --argjson extraTags "$extra" --arg kadoServer "$6" \
+        --argjson autoCapture "$7" --arg recapMode "$8" --arg triggerSubjectRegex "$9" \
+        '{inboxPath:$inboxPath, dateFormat:$dateFormat, tagBase:$tagBase, extraTags:$extraTags,
+          kadoServer:$kadoServer, autoCapture:$autoCapture, recapMode:$recapMode,
+          triggerSubjectRegex:$triggerSubjectRegex}' > "$f"
+}
+
+# --- idempotent hook merge into a settings file ---
+tsk_add_hook() { # <settings-file> <event> <matcher-or-empty> <command>
+  sf="$1"; ev="$2"; mt="$3"; cmd="$4"
+  [ -f "$sf" ] || printf '{}\n' > "$sf"
+  tmp="$(mktemp)"
+  jq --arg ev "$ev" --arg mt "$mt" --arg cmd "$cmd" '
+    .hooks //= {} | .hooks[$ev] //= []
+    | if any(.hooks[$ev][]?; (.hooks // [])[]?.command == $cmd) then .
+      else .hooks[$ev] += [ (if $mt == "" then {hooks:[{type:"command",command:$cmd}]}
+                            else {matcher:$mt, hooks:[{type:"command",command:$cmd}]} end) ]
+      end' "$sf" > "$tmp" && mv "$tmp" "$sf"
+}
+
+tsk_remove_hook() { # <settings-file> <command>
+  sf="$1"; cmd="$2"
+  [ -f "$sf" ] || return 0
+  tmp="$(mktemp)"
+  jq --arg cmd "$cmd" '
+    if (.hooks | type) == "object" then
+      .hooks |= ( to_entries
+        | map(.value |= map(select( ((.hooks // []) | map(.command) | index($cmd)) | not )))
+        | map(select(.value | length > 0))
+        | from_entries )
+    else . end
+    | if (.hooks // {}) == {} then del(.hooks) else . end' "$sf" > "$tmp" && mv "$tmp" "$sf"
+}
+
+# --- MCP server entry (object key → idempotent overwrite, siblings preserved) ---
+tsk_mcp_token() { # prints existing kado-tsukai bearer token (without "Bearer "), if any
+  [ -f "$TSK_MCP_FILE" ] || return 0
+  jq -r '.mcpServers["kado-tsukai"].headers.Authorization // empty | sub("^Bearer ";"")' "$TSK_MCP_FILE" 2>/dev/null
+}
+
+tsk_write_mcp() { # <server-name> <url> <token>
+  [ -f "$TSK_MCP_FILE" ] || printf '{}\n' > "$TSK_MCP_FILE"
+  tmp="$(mktemp)"
+  jq --arg name "$1" --arg url "$2" --arg tok "$3" '
+    .mcpServers //= {}
+    | .mcpServers[$name] = {type:"http", url:$url, headers:{Authorization:("Bearer " + $tok)}}
+    ' "$TSK_MCP_FILE" > "$tmp" && mv "$tmp" "$TSK_MCP_FILE"
+}
+
+tsk_remove_mcp() { # <server-name>
+  [ -f "$TSK_MCP_FILE" ] || return 0
+  tmp="$(mktemp)"
+  jq --arg name "$1" 'if (.mcpServers|type)=="object" then del(.mcpServers[$name]) else . end' \
+    "$TSK_MCP_FILE" > "$tmp" && mv "$tmp" "$TSK_MCP_FILE"
+}
+
+# --- deploy artifacts (idempotent) ---
+tsk_deploy() {
+  mkdir -p "$TSK_SKILL_DEST" "$TSK_HOOKS_DEST" "$TSK_DIR" "$TSK_REPOS_DIR" "$TSK_CACHE" 2>/dev/null
+  rm -rf "${TSK_SKILL_DEST:?}/"* 2>/dev/null
+  cp -R "$TSK_SRC_ROOT/skills/capture-insight/." "$TSK_SKILL_DEST/"
+  cp "$TSK_SRC_ROOT/hooks/tomo-tsukai/commit-nudge.sh" "$TSK_HOOKS_DEST/"
+  cp "$TSK_SRC_ROOT/hooks/tomo-tsukai/recap-nudge.sh" "$TSK_HOOKS_DEST/"
+  chmod +x "$TSK_HOOKS_DEST/commit-nudge.sh" "$TSK_HOOKS_DEST/recap-nudge.sh"
+  cat "$TSK_SRC_ROOT/VERSION" > "$TSK_VERSION_FILE"
+}
