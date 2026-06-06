@@ -4,9 +4,19 @@
 
 - `bash` (macOS bash 3.2 compatible), `jq`, and `git` on your PATH.
 - Obsidian with the Kado plugin, and a reachable Kado server.
-- A Kado API key that is **write-scoped and limited to your inbox folder** — you create it in
-  Kado's settings; install wires it but never generates it.
+- A Kado API key that is **write-scoped and limited to your inbox folder**. You create it in Kado's
+  settings — see the [Kado documentation](https://github.com/MMoMM-org/miyo-kado) for how to issue a
+  scoped key (that is the source of truth). Install wires the key but never generates it.
 - macOS host sessions are the primary target. (Container/Docker sessions are a separate, later setup.)
+
+## Get the repo
+
+```bash
+git clone https://github.com/MMoMM-org/miyo-tomo-tsukai.git
+cd miyo-tomo-tsukai
+```
+
+The install, update, uninstall, and test commands below are all run from this repo root.
 
 ## Install
 
@@ -43,17 +53,27 @@ Open a **new** Claude Code session afterwards so the skill, hooks, and MCP serve
 
 ## Verify the installation
 
-Self-test (no Kado required):
+**Optional self-test (no Kado required):**
 
 ```bash
 ./test/run-tests.sh
 ```
 
-Exit 0 means the hooks and the install/update/uninstall lifecycle work.
+Exit 0 means the hooks and the install/update/uninstall lifecycle work. This is a quick confidence
+check; it does not exercise the live Kado round-trip.
 
-Live check (Kado wired): in a fresh session, make a `feat:` commit — the commit-nudge suggests
-`/capture-insight`; run it, and a tagged note appears in your inbox in Obsidian. The full
-end-to-end checklist is in the README under "Verifying end-to-end (host)".
+**End-to-end check (Kado wired):** the live round-trip can only be verified on the host. After
+`./install.sh`:
+
+1. **Wire Kado** — create a write-scoped, inbox-only key; install writes `mcpServers.kado-tsukai`.
+   Open a new Claude Code session so the MCP tool loads.
+2. **commit-nudge** — make a `feat:` commit; confirm the PostToolUse nudge appears (suggesting
+   `/capture-insight`, or `--auto` if `autoCapture` is on).
+3. **capture** — run `/capture-insight`; confirm a tagged note appears in your inbox folder in Obsidian.
+4. **recap-nudge** — start a new session with notable commits since the last capture; confirm the
+   SessionStart recap nudge lists them.
+5. **resolve** — run `/capture-insight --recap` (writes the backlog) or `--skip` (discards it);
+   confirm the watermark advanced and the nudge no longer fires next session.
 
 ## Updating
 
