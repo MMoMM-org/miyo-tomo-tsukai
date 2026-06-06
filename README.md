@@ -126,6 +126,15 @@ only be verified on the host (the toolkit deploys to `~/.claude/` and needs Kado
 Local-first, outbound-only, no telemetry. All vault access is via Kado (write-only, inbox-only);
 local state is metadata only (a watermark SHA + your config). See the MiYo constitution (privacy L1).
 
+<!-- doc-product:documentation:start -->
+## Documentation
+
+- [Installation](docs/installation.md) — TODO: Guide a new user from zero to a working Tsukai install (including the Kado prerequisite) and verify it responds.
+- [Configuration](docs/configuration.md) — TODO: Document every user-configurable option — name, type, default, and what it controls — including the layered global/per-repo resolution.
+- [Usage](docs/usage.md) — TODO: Show how to capture insights after install — the /capture-insight modes and the nudge-driven flow.
+- [Troubleshooting](docs/troubleshooting.md) — TODO: Help a user recover from common failure modes (Kado not wired, nudges not firing, write rejected) without reaching the author.
+<!-- doc-product:documentation:end -->
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
