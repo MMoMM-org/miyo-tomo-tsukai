@@ -1,0 +1,10 @@
+{
+  "inboxPath": "100 Inbox/",
+  "dateFormat": "%Y%m%d%H%M",
+  "tagBase": "MiYo/Tsukai/",
+  "extraTags": [],
+  "kadoServer": "kado-tsukai",
+  "autoCapture": false,
+  "recapMode": "bundled",
+  "triggerSubjectRegex": "^feat(\\(.+\\))?:|BREAKING CHANGE"
+}
