@@ -96,6 +96,22 @@ Layered: a per-repo config overrides the global config, which overrides built-in
 ~/.claude.json  →  mcpServers.kado-tsukai
 ```
 
+## Verifying end-to-end (host)
+
+The hooks and lifecycle scripts are covered by automated checks, but the live Kado round-trip can
+only be verified on the host (the toolkit deploys to `~/.claude/` and needs Kado reachable). After
+`./install.sh`:
+
+1. **Wire Kado** — create a write-scoped, inbox-only key; install writes `mcpServers.kado-tsukai`.
+   Open a new Claude Code session so the MCP tool loads.
+2. **commit-nudge** — make a `feat:` commit; confirm the PostToolUse nudge appears (suggesting
+   `/capture-insight`, or `--auto` if `autoCapture` is on).
+3. **capture** — run `/capture-insight`; confirm a tagged note appears in your inbox folder in Obsidian.
+4. **recap-nudge** — start a new session with notable commits since the last capture; confirm the
+   SessionStart recap nudge lists them.
+5. **resolve** — run `/capture-insight --recap` (writes the backlog) or `--skip` (discards it);
+   confirm the watermark advanced and the nudge no longer fires next session.
+
 ## Privacy
 
 Local-first, outbound-only, no telemetry. All vault access is via Kado (write-only, inbox-only);
