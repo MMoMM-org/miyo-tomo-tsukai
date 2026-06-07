@@ -58,14 +58,17 @@ tsk_cfg_file_get() { # <file> <key>
 }
 
 # --- write a config file (global or per-repo) from gathered values ---
-tsk_write_config() { # <file> <inboxPath> <dateFormat> <tagBase> <extraCSV> <kadoServer> <autoBool> <recapMode> <regex>
+# The note tag prefix is fixed (MiYo/Tsukai/) and is NOT a config key — only extraTags is.
+tsk_write_config() { # <file> <inboxPath> <dateFormat> <extraCSV> <kadoServer> <autoBool> <recapMode> <regex>
   f="$1"
-  extra="$(printf '%s' "$5" | jq -R 'split(",") | map(gsub("^[ ]+|[ ]+$";"")) | map(select(length>0))')"
+  # Build the extraTags array via --arg (valid even when the CSV is empty — an empty CSV
+  # piped to `jq -R` yields no output and breaks --argjson). Empty CSV -> [].
+  extra="$(jq -cn --arg s "$4" '$s | split(",") | map(gsub("^[ ]+|[ ]+$";"")) | map(select(length>0))')"
   mkdir -p "$(dirname "$f")" 2>/dev/null
-  jq -n --arg inboxPath "$2" --arg dateFormat "$3" --arg tagBase "$4" \
-        --argjson extraTags "$extra" --arg kadoServer "$6" \
-        --argjson autoCapture "$7" --arg recapMode "$8" --arg triggerSubjectRegex "$9" \
-        '{inboxPath:$inboxPath, dateFormat:$dateFormat, tagBase:$tagBase, extraTags:$extraTags,
+  jq -n --arg inboxPath "$2" --arg dateFormat "$3" \
+        --argjson extraTags "$extra" --arg kadoServer "$5" \
+        --argjson autoCapture "$6" --arg recapMode "$7" --arg triggerSubjectRegex "$8" \
+        '{inboxPath:$inboxPath, dateFormat:$dateFormat, extraTags:$extraTags,
           kadoServer:$kadoServer, autoCapture:$autoCapture, recapMode:$recapMode,
           triggerSubjectRegex:$triggerSubjectRegex}' > "$f"
 }

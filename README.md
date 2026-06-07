@@ -21,8 +21,9 @@ Toolkit id: `tomo-tsukai` · first skill: `capture-insight` → `/capture-insigh
 - **commit-nudge** (PostToolUse) — after a `feat:` / `BREAKING CHANGE` commit, suggests a capture.
 - **recap-nudge** (SessionStart) — reminds you when notable commits accumulated since the last capture.
 
-Each note is built **inline** and tagged `<tagBase><repo>` (default `MiYo/Tsukai/<repo>`). Tsukai does
-not impose a vault schema — Tomo owns downstream routing/enrichment (see `miyo-tomo#47`).
+Each note is built **inline** and tagged `MiYo/Tsukai/<repo>` (a fixed prefix plus the repo name, so
+Tomo can match it reliably). Tsukai does not impose a vault schema — Tomo owns downstream
+routing/enrichment (see `miyo-tomo#47`).
 
 ## Quick start
 

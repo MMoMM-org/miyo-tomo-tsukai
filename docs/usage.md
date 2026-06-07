@@ -11,7 +11,7 @@ capture it as an initial Obsidian inbox note:
 
 You give it a short title, a one-sentence summary, a body (what / why / consequence / follow-ups),
 and a category (`feature`, `architecture`, `decision`, or `fix`). The skill builds the note inline,
-tags it `MiYo/Tsukai/<repo>` (configurable via `tagBase`), writes it to your inbox through Kado, and
+tags it `MiYo/Tsukai/<repo>` (a fixed prefix plus the repo name), writes it to your inbox through Kado, and
 records a watermark at the current commit. Run it from inside a git repo.
 
 ## Modes

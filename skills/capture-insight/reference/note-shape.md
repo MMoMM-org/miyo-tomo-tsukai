@@ -11,7 +11,7 @@ conventions) here — keep it portable.
 ---
 title: "<Title>"
 tags:
-  - <tagBase><repo>      # tagBase from config (default "MiYo/Tsukai/") + the repo name
+  - MiYo/Tsukai/<repo>   # fixed prefix + the repo name (not configurable)
   - <extraTags…>         # zero or more, from config.extraTags
 category: <feature|architecture|decision|fix>
 created: "<timestamp>"   # date formatted with config.dateFormat (default %Y%m%d%H%M)
@@ -28,7 +28,7 @@ Summary: "<one-sentence summary>"
 | Field | Rule |
 |-------|------|
 | `title` | Short, human title of the occasion. |
-| `tags` | **Always** includes `<tagBase><repo>` (the routing identifier for Tomo). Plus any `extraTags`. |
+| `tags` | **Always** includes the fixed `MiYo/Tsukai/<repo>` (the routing identifier for Tomo). Plus any `extraTags`. |
 | `category` | Exactly one of `feature`, `architecture`, `decision`, `fix`. |
 | `created` | The same `dateFormat` timestamp used in the filename. |
 | `Summary` | One sentence; what happened, at a glance. |
@@ -47,4 +47,4 @@ Plain markdown. A useful default structure: **what** was done, **why**, the **co
 
 Tsukai captures *initial* notes for Tomo to sift. Keeping the schema small and vault-agnostic means:
 captures never fail a strict vault for missing owner-specific fields, the toolkit stays portable
-across vaults, and the routing/enrichment decision lives in one place (Tomo, via the `tagBase` tag).
+across vaults, and the routing/enrichment decision lives in one place (Tomo, via the fixed `MiYo/Tsukai/<repo>` tag).

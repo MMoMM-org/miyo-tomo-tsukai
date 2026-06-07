@@ -18,7 +18,7 @@ phase: 2
 
 **Key Decisions**:
 - ADR-5 (v1.1) notes built **inline** — no `kado-read`, no vault template; `kado-write` inbox-only.
-- Tag every note `<tagBase><repo>` (+ `extraTags`); minimal configurable frontmatter (no owner taxonomy hardcoded).
+- Tag every note with the fixed `MiYo/Tsukai/<repo>` (+ `extraTags`); minimal configurable frontmatter (no owner taxonomy hardcoded).
 - ADR-9 `--auto` mode (no prompts; occasion derived from commit context) when nudge passes it.
 - ADR-2/3 per-key config resolution: per-repo → global → default.
 - Never fake a write when Kado is unavailable.
@@ -33,7 +33,7 @@ Delivers the model-facing capture skill with default (manual), `--auto`, `--reca
 
 - [ ] **T2.1 `skills/capture-insight/reference/note-shape.md`** `[activity: docs]` `[parallel: true]`
   1. Prime: Read Note data model (inline, configurable) `[ref: SDD/Application Data Models]`.
-  2. Test: Documents the **minimal default** frontmatter (`title`, `tags`, `category`, `created`, `Summary`) + tag rule `<tagBase><repo>`(+`extraTags`); makes clear NO owner-specific vault taxonomy is hardcoded and fields are config-driven.
+  2. Test: Documents the **minimal default** frontmatter (`title`, `tags`, `category`, `created`, `Summary`) + tag rule fixed `MiYo/Tsukai/<repo>`(+`extraTags`); makes clear NO owner-specific vault taxonomy is hardcoded and fields are config-driven.
   3. Implement: Create the inline note-shape reference (replaces the dropped vault template).
   4. Validate: Field set matches SDD; tag rule explicit.
   5. Success: Inline note built from this is valid + vault-agnostic `[ref: PRD/AC F1,F7]`.

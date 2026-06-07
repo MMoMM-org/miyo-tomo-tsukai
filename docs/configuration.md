@@ -26,12 +26,14 @@ the install wizard. See "Kado connection" below.
 |------|------|---------|-------------|
 | `inboxPath` | `string` | `100 Inbox/` | Vault folder that capture notes are written to (via Kado). Should end with `/`. |
 | `dateFormat` | `string` | `%Y%m%d%H%M` | `date`-style format for the filename timestamp and the note's `created` field. |
-| `tagBase` | `string` | `MiYo/Tsukai/` | Every note is tagged `tagBase` + the repo name (e.g. `MiYo/Tsukai/Tsukai`). This tag is how Tomo identifies Tsukai notes. |
 | `extraTags` | `string[]` | `[]` | Additional tags applied to every note (comma-separated at the install prompt). |
 | `kadoServer` | `string` | `kado-tsukai` | Name of the Kado MCP server entry (in `~/.claude.json`) the skill writes through. |
 | `autoCapture` | `boolean` | `false` | When `true`, the commit-nudge instructs `/capture-insight --auto` (capture without confirmation). Overridable per repo. |
 | `recapMode` | `"bundled" \| "per-commit"` | `bundled` | How `--recap` writes a backlog: one bundled note (section per commit) or one note per notable commit. |
 | `triggerSubjectRegex` | `string` | `^feat(\(.+\))?:\|BREAKING CHANGE` | Which commit subjects the nudge hooks treat as notable. |
+
+> The note tag is **fixed** as `MiYo/Tsukai/<repo>` (prefix + repo name) and is **not** a config key —
+> a stable, predictable tag for Tomo to match (see `miyo-tomo#47`). Use `extraTags` to add more tags.
 
 ### Kado connection (stored in `~/.claude.json`, not in the Tsukai config)
 
@@ -49,7 +51,6 @@ The built-in defaults (`config/config.example.json`), which the global config st
 {
   "inboxPath": "100 Inbox/",
   "dateFormat": "%Y%m%d%H%M",
-  "tagBase": "MiYo/Tsukai/",
   "extraTags": [],
   "kadoServer": "kado-tsukai",
   "autoCapture": false,

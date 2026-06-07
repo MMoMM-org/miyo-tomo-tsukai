@@ -89,7 +89,7 @@ def() { # def <key> : prefill value = global-config value or built-in default
 }
 INBOX="$(ask 'Inbox path' "$(def inboxPath)")"
 DATEF="$(ask 'Filename date format' "$(def dateFormat)")"
-TAGBASE="$(ask 'Tag base (note tag = base + <repo>)' "$(def tagBase)")"
+# Note tag prefix is fixed (MiYo/Tsukai/<repo>) — not prompted. extraTags stays configurable.
 EXTRA="$(ask 'Extra tags (comma-separated, optional)' "$(def extraTags)")"
 KSERVER="$(ask 'Kado MCP server name' "$(def kadoServer)")"
 _autodef="$(def autoCapture)"; AUTOA="$(ask 'Auto-capture on notable commits? (true/false)' "$_autodef")"
@@ -102,7 +102,7 @@ tsk_deploy
 echo "✓ Deployed skill → $TSK_SKILL_DEST and hooks → $TSK_HOOKS_DEST (v$(cat "$TSK_SRC_ROOT/VERSION"))"
 
 # --- 4. write config ---
-tsk_write_config "$CFG_FILE" "$INBOX" "$DATEF" "$TAGBASE" "$EXTRA" "$KSERVER" "$AUTO" "$RECAP" "$REGEX"
+tsk_write_config "$CFG_FILE" "$INBOX" "$DATEF" "$EXTRA" "$KSERVER" "$AUTO" "$RECAP" "$REGEX"
 echo "✓ Wrote config → $CFG_FILE ($SCOPE)"
 
 # --- 5. register hooks (idempotent merge) ---

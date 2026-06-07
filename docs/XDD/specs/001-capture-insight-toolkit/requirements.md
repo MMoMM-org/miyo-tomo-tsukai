@@ -15,7 +15,8 @@ version: "1.1"
 Owner comments on v1.0 and how they were resolved (full trail in `README.md` Decisions Log):
 - **Drop the vault template.** No `kado-read`. Notes are built **inline** with a configurable tag;
   Kado access is **write-only, inbox-only**. Tomo decides downstream handling. *(reverses ADR-5)*
-- **Tagging.** Every note gets a tag: `tagBase` (default `MiYo/Tsukai/`) + `<repo>` → `MiYo/Tsukai/<repo>`. Replaces `tagPrefix`.
+- **Tagging.** Every note gets the **fixed** tag `MiYo/Tsukai/<repo>` (prefix + repo name). _(v1.2: the
+  prefix was a config key `tagBase` in v1.1; made fixed so Tomo can match a stable, predictable tag — miyo-tomo#47.)_ `extraTags` stays configurable.
 - **Configurable note frontmatter.** Minimal by default (no owner-specific vault taxonomy hardcoded); extra tags/fields configurable.
 - **Configurable** `inboxPath` **and** `dateFormat` (filename timestamp).
 - **Automation.** Manual is the default; opt-in `autoCapture` makes the nudge carry `--auto` so the skill captures without confirmation.
@@ -113,7 +114,7 @@ from global) → configure the `kado-tsukai` MCP server (ip/port/token) → regi
   - [ ] Given a successful write, When the capture completes, Then the repo watermark is set to `HEAD`.
   - [ ] Given Kado is **not** reachable, When I run `/capture-insight`, Then the skill reports the
     unmet prerequisite and does **not** fabricate or simulate the write.
-  - [ ] Given the note is built, When tags are applied, Then it includes `<tagBase><repo>` (default `MiYo/Tsukai/<repo>`) plus any configured `extraTags`.
+  - [ ] Given the note is built, When tags are applied, Then it includes the fixed `MiYo/Tsukai/<repo>` (prefix + repo name) plus any configured `extraTags`.
   - [ ] Given `category` is provided, When the note is built, Then it is one of `feature | architecture | decision | fix`.
   - [ ] Given a strict vault, When the note is written, Then its frontmatter is minimal but valid; no owner-specific taxonomy is hardcoded. **Default fields: `title`, `tags`, `category`, `created`, `Summary`** (set is configurable).
 
@@ -214,8 +215,9 @@ from global) → configure the `kado-tsukai` MCP server (ip/port/token) → regi
 2. Splash screen (Tomo-style).
 3. Deploy `skills/capture-insight/` + `hooks/tomo-tsukai/` to `~/.claude/...`; record VERSION.
 4. Prompt: global or per-repo install?
-5. Gather config (`inboxPath`, `dateFormat`, `tagBase`, `extraTags`, `kadoServer`, `autoCapture`,
+5. Gather config (`inboxPath`, `dateFormat`, `extraTags`, `kadoServer`, `autoCapture`,
    `recapMode`, `triggerSubjectRegex`), pre-filled from global-config (or built-in defaults).
+   (The note tag prefix is fixed `MiYo/Tsukai/` and is not prompted.)
 6. Configure Kado: prompt ip/port/token → write `mcpServers.kado-tsukai` to global `~/.claude.json`.
 7. Write config to chosen scope; register hooks in the chosen `settings*.json` (idempotent merge).
 8. Detect Kado reachability; print status/next-steps.

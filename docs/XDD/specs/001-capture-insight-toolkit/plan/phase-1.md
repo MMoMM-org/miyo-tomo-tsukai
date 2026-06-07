@@ -37,7 +37,7 @@ Establishes the repo skeleton and the single source of truth for config and vers
 
 - [ ] **T1.2 `config/config.example.json`** `[activity: config]` `[parallel: true]`
   1. Prime: Read Config data model `[ref: SDD/Application Data Models]`.
-  2. Test: `jq . config/config.example.json` parses; keys = `inboxPath, dateFormat, tagBase, extraTags, kadoServer, autoCapture, recapMode, triggerSubjectRegex`; defaults: `inboxPath="100 Inbox/"`, `dateFormat="%Y%m%d%H%M"`, `tagBase="MiYo/Tsukai/"`, `extraTags=[]`, `kadoServer="kado-tsukai"`, `autoCapture=false`, `recapMode="bundled"`. (NO token/url — those live in `~/.claude.json`.)
+  2. Test: `jq . config/config.example.json` parses; keys = `inboxPath, dateFormat, extraTags, kadoServer, autoCapture, recapMode, triggerSubjectRegex`; defaults: `inboxPath="100 Inbox/"`, `dateFormat="%Y%m%d%H%M"`, `extraTags=[]`, `kadoServer="kado-tsukai"`, `autoCapture=false`, `recapMode="bundled"`. (NO `tagBase` — tag prefix is fixed; NO token/url — those live in `~/.claude.json`.)
   3. Implement: Create `config/config.example.json` with documented defaults.
   4. Validate: `jq` parses; defaults match SDD.
   5. Success: Config example matches the schema both config files use `[ref: PRD/AC F7]`.

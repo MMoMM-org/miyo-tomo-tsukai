@@ -25,8 +25,7 @@ Mode {
 Config {  // resolved per key: per-repo → global → built-in default
   inboxPath: string
   dateFormat: string
-  tagBase: string
-  extraTags: string[]
+  extraTags: string[]       // note tag prefix is FIXED (MiYo/Tsukai/<repo>) — not a config key
   kadoServer: string
   autoCapture: boolean
   recapMode: string         // "bundled" | "per-commit"
@@ -46,7 +45,7 @@ State {
 
 **Always:**
 - Resolve config per key (per-repo → global → built-in default) before building a note.
-- Build the note inline and tag it `<tagBase><repo>` plus any `extraTags`.
+- Build the note inline and tag it `MiYo/Tsukai/<repo>` (fixed prefix) plus any `extraTags`.
 - After a successful write, set the watermark to HEAD.
 - Compute the watermark key identically to the nudge hooks (`shasum` of the repo-root path, first 8).
 
@@ -90,12 +89,12 @@ cfg() { # cfg <key> <default>
 
 INBOX="$(cfg inboxPath '100 Inbox/')"
 DATEF="$(cfg dateFormat '%Y%m%d%H%M')"
-TAGBASE="$(cfg tagBase 'MiYo/Tsukai/')"
 KADO_SERVER="$(cfg kadoServer 'kado-tsukai')"
+TAG="MiYo/Tsukai/$REPO"   # fixed prefix + repo name; not configurable (stable for Tomo, miyo-tomo#47)
 TS="$(date +"$DATEF")"
 HEAD_SHA="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null)"
 WM="$HOME/.claude/cache/tomo-tsukai/$KEY.captured-sha"
-echo "project=$REPO key=$KEY inbox=$INBOX ts=$TS tag=${TAGBASE}${REPO} head=$HEAD_SHA"
+echo "project=$REPO key=$KEY inbox=$INBOX ts=$TS tag=$TAG head=$HEAD_SHA"
 ```
 
 `extraTags` (a JSON array) — read separately (prefer per-repo if present and non-empty):
@@ -121,7 +120,7 @@ Minimal, vault-agnostic frontmatter — see `reference/note-shape.md`. Default f
 ---
 title: "<Title>"
 tags:
-  - <tagBase><repo>          # e.g. MiYo/Tsukai/Tsukai
+  - MiYo/Tsukai/<repo>       # fixed prefix + repo name, e.g. MiYo/Tsukai/Tsukai
   - <each extraTag, if any>
 category: <feature|architecture|decision|fix>
 created: "<TS>"              # the dateFormat timestamp from Step 1

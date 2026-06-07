@@ -58,7 +58,10 @@ printf '{"mcpServers":{"other":{"type":"http","url":"http://x/mcp"}}}\n' > "$TH2
 HOME="$TH2" bash "$SRC/install.sh" --global >/dev/null 2>&1
 ok "skill deployed"     "1" "$([ -f "$TH2/.claude/skills/capture-insight/SKILL.md" ] && echo 1 || echo 0)"
 ok "hook executable"    "1" "$([ -x "$TH2/.claude/hooks/tomo-tsukai/commit-nudge.sh" ] && echo 1 || echo 0)"
-ok "global-config valid" "1" "$(jq -e . "$TH2/.claude/tomo-tsukai/global-config.json" >/dev/null 2>&1 && echo 1 || echo 0)"
+# Assert real keys, not just `jq -e .` — an empty file passes `jq -e .` on some jq versions.
+ok "global-config has inboxPath" "100 Inbox/" "$(jq -r '.inboxPath // empty' "$TH2/.claude/tomo-tsukai/global-config.json" 2>/dev/null)"
+ok "global-config extraTags is array" "true" "$(jq -e '.extraTags | type == "array"' "$TH2/.claude/tomo-tsukai/global-config.json" 2>/dev/null)"
+ok "global-config has no tagBase (fixed tag)" "true" "$(jq -e 'has("tagBase") | not' "$TH2/.claude/tomo-tsukai/global-config.json" 2>/dev/null)"
 ok "commit hook (1)"    "1" "$(cnt "$CMD_C" "$TH2/.claude/settings.json")"
 ok "recap hook (1)"     "1" "$(cnt "$CMD_R" "$TH2/.claude/settings.json")"
 ok "foreign hook kept"  "1" "$(cnt "/foreign/x.sh" "$TH2/.claude/settings.json")"

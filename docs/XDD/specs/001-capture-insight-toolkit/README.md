@@ -38,6 +38,8 @@
 | 2026-06-06 | Recap default `bundled`; config `recapMode = bundled\|per-commit` | Less inbox clutter by default; granular when wanted |
 | 2026-06-06 | `autoCapture` per-repo overridable (not global-only) | Falls out of layered config for free; auto-in-some-repos is useful |
 | 2026-06-06 | Implementation complete | Built on feat/capture-insight-toolkit: skill (PICS, /skill-author audited), 2 hooks (10/10 matrix), lib+install/update/uninstall (25/25 lifecycle). bash 3.2 clean. Host Kado e2e left to operator (README). |
+| 2026-06-07 | v1.2: note tag prefix made **fixed** `MiYo/Tsukai/<repo>` (removed config key `tagBase`); `extraTags` stays configurable | Stable, predictable tag simplifies Tomo matching/skill-building (miyo-tomo#47). See ADR-13. |
+| 2026-06-07 | Bugfix: empty `extraTags` CSV no longer writes a 0-byte config (built via `jq -n --arg`); test assertion hardened to check real keys | A latent bug — `jq -R` on empty input broke `--argjson`, so a default install persisted no config; the weak `jq -e .` test passed an empty file. |
 
 ## Context
 

@@ -3,10 +3,14 @@
 .env.*
 
 # MiYo handoff buffers — never commit
-# _inbox/from-*/  : symlinks into sender's outbox (sender owns the data)
-# _outbox/        : ephemeral handoff messages, public-repo safe (no PII leaks)
-_inbox/from-*/
+# _inbox/from-*  : symlinks into sender's outbox (sender owns the data) — match the
+#                  symlinks themselves (no trailing slash) as well as their contents
+# _outbox/       : ephemeral handoff messages, public-repo safe (no PII leaks)
+_inbox/from-*
 _outbox/
+
+# Ephemeral plan-mode scratch files
+.claude/plans/
 
 # Docker home directory (personal settings, not repo content)
 claude-docker-home/

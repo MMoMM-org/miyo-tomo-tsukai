@@ -1,7 +1,7 @@
 ---
 title: "Tomo Tsukai — capture-insight toolkit"
 status: draft
-version: "1.1"
+version: "1.2"
 ---
 
 # Solution Design Document
@@ -9,6 +9,10 @@ version: "1.1"
 > Adapted from the generic template to a **bash + MCP-client toolkit** (no database, no web UI,
 > no server). Inapplicable sections (DB schema, UI design system, multi-service deployment) are
 > marked **N/A** rather than removed. All ADRs were agreed with the user (status `CONFIRMED`).
+>
+> **v1.2 (2026-06-07):** note tag prefix made **fixed** `MiYo/Tsukai/<repo>` (removed config key
+> `tagBase`) for a stable Tomo match (miyo-tomo#47); `extraTags` stays configurable. Also fixed a
+> latent bug: an empty `extraTags` CSV wrote a 0-byte config (now an empty array). See ADR-13.
 >
 > **v1.1 (2026-06-06, PRD review):** template/`kado-read` dropped → inline notes, Kado write-only/inbox-only;
 > configurable tag (`tagBase`+repo), `inboxPath`, `dateFormat`; opt-in `autoCapture` (`--auto`); install
@@ -166,7 +170,7 @@ ENTITY: Config (JSON; same shape for global + per-repo)
   FIELDS:
     inboxPath: string            # e.g. "100 Inbox/"
     dateFormat: string           # filename timestamp, strftime-style, e.g. "%Y%m%d%H%M"
-    tagBase: string              # e.g. "MiYo/Tsukai/"  → note tag = tagBase + <repo>
+    # note tag prefix is FIXED "MiYo/Tsukai/" (not a config key, v1.2) → tag = MiYo/Tsukai/<repo>
     extraTags: string[]          # optional additional tags (default [])
     kadoServer: string           # "kado-tsukai" (MCP entry name)
     autoCapture: boolean         # default false; true → commit-nudge emits --auto. PER-REPO OVERRIDABLE.
@@ -184,11 +188,11 @@ ENTITY: Watermark (text file)
 
 ENTITY: Note (markdown written via kado-write) — built INLINE, vault-agnostic, frontmatter configurable
   FRONTMATTER (minimal default; no owner-specific taxonomy hardcoded):
-    title, tags[ <tagBase><repo>, ...extraTags ], category(feature|architecture|decision|fix),
+    title, tags[ MiYo/Tsukai/<repo> (fixed), ...extraTags ], category(feature|architecture|decision|fix),
     created(<timestamp(dateFormat)>), Summary
   BODY: "# <Title>\n\n<what / why / consequence / follow-ups>"
   PATH: <inboxPath>/<timestamp(dateFormat)>_<slug>.md
-  NOTE: Tomo owns downstream enrichment/routing of <tagBase><repo>-tagged notes (separate Tomo work).
+  NOTE: Tomo owns downstream enrichment/routing of MiYo/Tsukai/<repo>-tagged notes (separate Tomo work).
 ```
 
 #### Integration Points
@@ -343,7 +347,7 @@ jq --arg url "$URL" --arg tok "$TOKEN" '
 1. User runs `/capture-insight` (or the nudge runs `--auto` when `autoCapture` is on); skill resolves config.
 2. Manual: skill gathers occasion (title/summary/body/category). `--auto`: skill derives the occasion
    from commit context (subject/body/diff) without prompts.
-3. Skill builds the note **inline**: minimal configurable frontmatter + tag `<tagBase><repo>` (+ `extraTags`).
+3. Skill builds the note **inline**: minimal configurable frontmatter + fixed tag `MiYo/Tsukai/<repo>` (+ `extraTags`).
 4. `kado-write(operation=note, path=<inboxPath>/<timestamp(dateFormat)>_<slug>.md, content)`.
 5. On success: watermark = `HEAD`. On Kado-unavailable: report unmet prerequisite, **no fake write**.
 
@@ -360,7 +364,7 @@ sequenceDiagram
     else --auto
       Skill->>Skill: derive occasion from commit context
     end
-    Skill->>Skill: build note inline (frontmatter + <tagBase><repo> tag)
+    Skill->>Skill: build note inline (frontmatter + fixed MiYo/Tsukai/<repo> tag)
     Skill->>Kado: kado-write(note → inboxPath/<ts>_<slug>.md)
     alt write ok
       Kado-->>Skill: success
@@ -436,7 +440,7 @@ $ ./install.sh
 Install scope?  [1] global (all projects)  [2] this repo only   > 1
 Inbox path                 [100 Inbox/]        >
 Filename date format       [%Y%m%d%H%M]        >
-Tag base (→ <base><repo>)  [MiYo/Tsukai/]      >
+Extra tags (optional, CSV)  []                 >   # tag prefix MiYo/Tsukai/<repo> is fixed, not prompted
 Auto-capture (--auto)?     [n]                 >
 Kado server name           [kado-tsukai]       >
 Kado host/ip               [127.0.0.1]         >
@@ -467,7 +471,7 @@ Kado token                 (hidden input)      >
   - User confirmed: **CONFIRMED**
 - [x] **ADR-5 (revised v1.1) Notes built INLINE; no vault template, no `kado-read`:**
   - Rationale: simpler; Kado scope stays **write-only, inbox-only**; vault-agnostic; Tomo owns
-    downstream handling of `<tagBase><repo>`-tagged notes. (Reverses the v1.0 kado-read template.)
+    downstream handling of `MiYo/Tsukai/<repo>`-tagged notes. (Reverses the v1.0 kado-read template.)
   - Trade-offs: no central template; note shape lives in the skill + config (minimal default, configurable).
   - User confirmed: **CONFIRMED (revised 2026-06-06)**
 - [x] **ADR-6 `update.sh` ships versions only; config change via `--reconfigure`:**
@@ -498,6 +502,11 @@ Kado token                 (hidden input)      >
   - Rationale: explicit global baseline; `--defaults` can't apply non-existent defaults, so it prompts instead.
   - Trade-offs: first run is always interactive (acceptable).
   - User confirmed: **CONFIRMED (2026-06-06)**
+- [x] **ADR-13 (v1.2) Note tag prefix is FIXED `MiYo/Tsukai/` (removed config key `tagBase`):**
+  - Rationale: a stable, predictable tag (`MiYo/Tsukai/<repo>`) makes Tomo's matching/skill-building
+    trivial (miyo-tomo#47). The repo suffix stays; `extraTags` stays configurable.
+  - Trade-offs: the prefix can no longer be re-branded per install — acceptable for a single-owner toolkit.
+  - User confirmed: **CONFIRMED (2026-06-07)**
 
 ## Quality Requirements
 - **Performance:** non-commit Bash calls incur only a jq-guard + `case` test (no git/network) before exit.
@@ -532,7 +541,7 @@ Kado token                 (hidden input)      >
 
 **Config / inline note (PRD F7):**
 - [ ] WHERE a per-repo config key exists, THE SYSTEM SHALL prefer it over the global key, falling back to built-in defaults.
-- [ ] THE SYSTEM SHALL build the note INLINE (no `kado-read`) and tag it `<tagBase><repo>` plus `extraTags`.
+- [ ] THE SYSTEM SHALL build the note INLINE (no `kado-read`) and tag it the fixed `MiYo/Tsukai/<repo>` plus `extraTags`.
 
 **Automation (PRD F2):**
 - [ ] WHERE `autoCapture` is true, WHEN the commit-nudge fires for a notable commit, THE SYSTEM SHALL instruct `/capture-insight --auto`.
