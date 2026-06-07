@@ -3,10 +3,12 @@
 .env.*
 
 # MiYo handoff buffers — never commit
-# _inbox/from-*  : symlinks into sender's outbox (sender owns the data) — match the
-#                  symlinks themselves (no trailing slash) as well as their contents
-# _outbox/       : ephemeral handoff messages, public-repo safe (no PII leaks)
-_inbox/from-*
+# _inbox/   : symlinks into senders' outboxes (sender owns the data)
+# _outbox/  : ephemeral handoff messages, public-repo safe (no PII leaks)
+# Ignore the whole dirs — a trailing-slash pattern like _inbox/from-*/ does NOT
+# match the from-<sender> symlinks themselves (git treats a symlink as a file,
+# not a dir), so they leak into commits. Full-dir ignore closes that gap.
+_inbox/
 _outbox/
 
 # Ephemeral plan-mode scratch files
