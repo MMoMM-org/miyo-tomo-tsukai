@@ -3,6 +3,7 @@ name: capture-insight
 description: Use when a noteworthy coding event occurred — a new feature shipped, an architecture decision or change, or a significant fix — and an initial note should be captured into Obsidian (via the Kado MCP server) for later sifting by Tomo. Triggers include "capture this", "capture insight", "note this decision", the /capture-insight command, and the Tsukai commit-nudge / recap-nudge hooks.
 argument-hint: "[--auto | --recap | --skip]"
 allowed-tools: Bash
+# version: 0.2.0
 ---
 
 ## Persona

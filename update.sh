@@ -6,6 +6,7 @@
 # macOS bash 3.2 safe.
 #
 # Usage: ./update.sh [--reconfigure]
+# version: 0.2.0
 
 set -uo pipefail
 TSK_SRC_ROOT="$(cd "$(dirname "$0")" && pwd)"

@@ -5,6 +5,7 @@
 # Seeds the watermark on first contact (no nudge over pre-existing history) and never advances it —
 # the nudge persists until /capture-insight --recap or --skip resolves it.
 # macOS bash 3.2 safe; jq-guarded.
+# version: 0.2.0
 
 set -uo pipefail
 

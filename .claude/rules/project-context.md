@@ -6,7 +6,8 @@ coding sessions. The model judges whether a coding event is noteworthy and write
 note; deterministic nudge hooks supply the trigger. All vault writes go through Kado's
 `kado-write` MCP tool; notes land in the Obsidian inbox for later sifting by Tomo.
 
-- GitHub repo: `miyo-tomo-tsukai` (private)
+- GitHub repo: `miyo-tomo-tsukai` (public — repo carries no secrets; the Kado token is only ever
+  written to `~/.claude.json`, never to a tracked file, so the source is safe to expose)
 - Toolkit / package id: `tomo-tsukai`
 - First skill + slash command: `capture-insight` → `/capture-insight`
 
@@ -16,6 +17,8 @@ note; deterministic nudge hooks supply the trigger. All vault writes go through 
 - `hooks/tomo-tsukai/recap-nudge.sh`: SessionStart — nudges on unrecorded notable commits
 - `config/config.example.json`: seeded to `~/.claude/tomo-tsukai/config.json`
 - `install.sh` / `update.sh` / `uninstall.sh`: deploy artifacts + idempotent settings.json merge
+- `bootstrap.sh` + `manifest.txt`: remote installer — `curl … | bash` fetches the manifest's files
+  one-by-one into a temp source root, then runs the chosen entrypoint from there (no local checkout)
 
 ## Deployed-artifact locations (when installed on host)
 - Skill: `~/.claude/skills/capture-insight/`
@@ -29,6 +32,10 @@ note; deterministic nudge hooks supply the trigger. All vault writes go through 
 - Settings.json merges must be idempotent (re-run = no duplicate hook entries).
 - Config seeded only-if-absent; never clobber user edits.
 - Install never generates, prompts for, or persists the Kado bearer token into a tracked file.
+- Each deployed artifact carries a `# version: X.Y.Z` stamp (`.md`: a YAML-comment in the
+  frontmatter; `.sh`: a header comment). The skill bundle is keyed off `SKILL.md`'s stamp.
+  `update.sh` re-deploys a unit only when its stamp differs from the installed copy. Root `VERSION`
+  is the umbrella toolkit version — bump it (and the touched artifacts' stamps) on every release.
 
 ## Open questions / deferred
 - Docker template integration (so MiYo Docker sessions get the toolkit) is a later, separate pickup.

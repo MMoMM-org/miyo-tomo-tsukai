@@ -1,15 +1,20 @@
-# Tsukai (友使い) — capture-insight toolkit
+<p align="center">
+  <img src="assets/tsukai_banner_clean.svg" alt="Tsukai (友使い) — capture-insight toolkit" width="680">
+</p>
 
-A Claude Code toolkit that captures noteworthy coding events — a feature shipping, an architecture
-decision, a significant fix — as initial notes into your Obsidian inbox, for later sifting by Tomo.
+# Tomo Tsukai (友使い) — coding event capture toolkit
+
+Tomo Tsukai (short Tsukai 使い) is a Claude Code toolkit that captures noteworthy coding events — a feature shipping, an architecture
+decision, a significant fix — as initial notes into your Obsidian inbox, for later sifting by
+[Tomo](https://github.com/MMoMM-org/miyo-tomo).
 
 The **model judges** whether an event is worth a note and **writes** it; deterministic **nudge hooks**
 only supply the trigger. All vault contact goes through **Kado**'s `kado-write` MCP tool — Tsukai is
 an outbound MCP client only: no server, no port, and it never touches the vault filesystem.
 
-Toolkit id: `tomo-tsukai` · first skill: `capture-insight` → `/capture-insight`.
-
-> **Status:** in build (2026-06-06). Host coding sessions first; Docker-template wiring is a later pickup.
+<p align="center">
+  <img src="assets/tsukai-hanko.png" alt="MiYo Tsukai (三世使い) hanko seal" width="110">
+</p>
 
 ## What it does
 
@@ -23,17 +28,21 @@ Toolkit id: `tomo-tsukai` · first skill: `capture-insight` → `/capture-insigh
 
 Each note is built **inline** and tagged `MiYo/Tsukai/<repo>` (a fixed prefix plus the repo name, so
 Tomo can match it reliably). Tsukai does not impose a vault schema — Tomo owns downstream
-routing/enrichment (see `miyo-tomo#47`).
+routing/enrichment (see [Tomo's tagged-notes contract](https://github.com/MMoMM-org/miyo-tomo/blob/main/docs/usage.md#tagged-notes-from-miyo-tools)).
 
 ## Quick start
 
 Requires `bash` (macOS bash 3.2 compatible), `jq`, `git`, and a reachable **Kado** server with a
 **write-scoped, inbox-only** key.
 
+Install straight from the repo — no clone needed:
+
 ```bash
-./install.sh          # interactive wizard: scope → config → Kado wiring → hooks
-./test/run-tests.sh   # optional: self-test (no Kado required)
+curl -fsSL https://raw.githubusercontent.com/MMoMM-org/miyo-tomo-tsukai/main/bootstrap.sh | bash
 ```
+
+The wizard walks you through scope → config → Kado wiring → hooks. Already cloned the repo? Run
+`./install.sh` instead (and `./test/run-tests.sh` for an optional self-test, no Kado required).
 
 Open a new Claude Code session, then make a `feat:` commit and run `/capture-insight`.
 
