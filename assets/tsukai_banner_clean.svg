@@ -1,0 +1,14 @@
+<svg width="100%" viewBox="0 0 680 320" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>Tsukai Banner</title>
+  <desc>Tsukai banner with Japanese kanji on a white background, plain frame — sister to the Tomo banner.</desc>
+
+  <rect x="40" y="20" width="600" height="280" rx="0" fill="white" stroke="#111" stroke-width="2"/>
+
+  <text x="340" y="175" font-family="serif" font-size="96" fill="#111" text-anchor="middle" font-weight="400">友使い</text>
+
+  <text x="340" y="222" font-family="monospace" font-size="13" fill="#555" text-anchor="middle">T  S  U  K  A  I  ·  友使い</text>
+
+  <text x="340" y="258" font-family="monospace" font-size="12" fill="#888" text-anchor="middle">Coding-Session Courier  ·  MiYo Project</text>
+
+  <text x="340" y="280" font-family="monospace" font-size="11" fill="#aaa" text-anchor="middle">Captures the event, Tomo keeps the memory.</text>
+</svg>
