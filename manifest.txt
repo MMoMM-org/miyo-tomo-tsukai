@@ -1,0 +1,13 @@
+# manifest.txt — files bootstrap.sh fetches to reconstruct a runnable source root.
+# One repo-relative path per line. Blank lines and '#' comments are ignored.
+# Keep in sync with what install.sh / lib.sh read at runtime.
+VERSION
+lib.sh
+install.sh
+update.sh
+uninstall.sh
+config/config.example.json
+skills/capture-insight/SKILL.md
+skills/capture-insight/reference/note-shape.md
+hooks/tomo-tsukai/commit-nudge.sh
+hooks/tomo-tsukai/recap-nudge.sh

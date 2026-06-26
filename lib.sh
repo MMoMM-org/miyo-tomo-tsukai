@@ -4,6 +4,7 @@
 # Why: one place for paths, the repo-key scheme, idempotent JSON merges (hooks + MCP),
 # config read/write, and the splash. Sourced by install.sh / update.sh / uninstall.sh.
 # macOS bash 3.2 safe; all JSON via jq.
+# version: 0.2.0
 #
 # Caller must set TSK_SRC_ROOT (the Tsukai repo root) before sourcing.
 
@@ -122,13 +123,43 @@ tsk_remove_mcp() { # <server-name>
     "$TSK_MCP_FILE" > "$tmp" && mv "$tmp" "$TSK_MCP_FILE"
 }
 
-# --- deploy artifacts (idempotent) ---
+# --- version stamp reader (matches '# version: X' comments and frontmatter 'version: X') ---
+tsk_file_version() { # <file> → prints the stamp, or 'absent' when the file is missing
+  [ -f "$1" ] || { printf 'absent'; return 0; }
+  v="$(grep -m1 -E '^#? *version:' "$1" 2>/dev/null | sed -E 's/^#? *version:[[:space:]]*//' | tr -d "\"'")"
+  printf '%s' "${v:-unknown}"
+}
+
+# --- deploy a single file only when its stamp differs from the installed copy ---
+tsk_deploy_file() { # <src> <dst> <label>
+  sv="$(tsk_file_version "$1")"; dv="$(tsk_file_version "$2")"
+  if [ -f "$2" ] && [ "$sv" = "$dv" ]; then
+    printf '  %s: %s (unchanged)\n' "$3" "$sv"; return 0
+  fi
+  mkdir -p "$(dirname "$2")" 2>/dev/null
+  cp "$1" "$2"
+  case "$2" in *.sh) chmod +x "$2" ;; esac
+  printf '  %s: %s → %s\n' "$3" "$dv" "$sv"
+}
+
+# --- deploy the skill bundle as one unit, keyed off SKILL.md's stamp ---
+tsk_deploy_skill() {
+  src="$TSK_SRC_ROOT/skills/capture-insight"
+  sv="$(tsk_file_version "$src/SKILL.md")"; dv="$(tsk_file_version "$TSK_SKILL_DEST/SKILL.md")"
+  if [ -d "$TSK_SKILL_DEST" ] && [ "$sv" = "$dv" ]; then
+    printf '  skill capture-insight: %s (unchanged)\n' "$sv"; return 0
+  fi
+  mkdir -p "$TSK_SKILL_DEST" 2>/dev/null
+  rm -rf "${TSK_SKILL_DEST:?}/"* 2>/dev/null
+  cp -R "$src/." "$TSK_SKILL_DEST/"
+  printf '  skill capture-insight: %s → %s\n' "$dv" "$sv"
+}
+
+# --- deploy artifacts (idempotent, version-aware: only changed units are copied) ---
 tsk_deploy() {
   mkdir -p "$TSK_SKILL_DEST" "$TSK_HOOKS_DEST" "$TSK_DIR" "$TSK_REPOS_DIR" "$TSK_CACHE" 2>/dev/null
-  rm -rf "${TSK_SKILL_DEST:?}/"* 2>/dev/null
-  cp -R "$TSK_SRC_ROOT/skills/capture-insight/." "$TSK_SKILL_DEST/"
-  cp "$TSK_SRC_ROOT/hooks/tomo-tsukai/commit-nudge.sh" "$TSK_HOOKS_DEST/"
-  cp "$TSK_SRC_ROOT/hooks/tomo-tsukai/recap-nudge.sh" "$TSK_HOOKS_DEST/"
-  chmod +x "$TSK_HOOKS_DEST/commit-nudge.sh" "$TSK_HOOKS_DEST/recap-nudge.sh"
+  tsk_deploy_skill
+  tsk_deploy_file "$TSK_SRC_ROOT/hooks/tomo-tsukai/commit-nudge.sh" "$TSK_HOOKS_DEST/commit-nudge.sh" "hook commit-nudge"
+  tsk_deploy_file "$TSK_SRC_ROOT/hooks/tomo-tsukai/recap-nudge.sh" "$TSK_HOOKS_DEST/recap-nudge.sh" "hook recap-nudge"
   cat "$TSK_SRC_ROOT/VERSION" > "$TSK_VERSION_FILE"
 }

@@ -9,7 +9,29 @@
   scoped key (that is the source of truth). Install wires the key but never generates it.
 - macOS host sessions are the primary target. (Container/Docker sessions are a separate, later setup.)
 
-## Get the repo
+## Quick install (no clone)
+
+The fastest path — fetches the toolkit straight from the public repo, no local checkout:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/MMoMM-org/miyo-tomo-tsukai/main/bootstrap.sh | bash
+```
+
+`bootstrap.sh` downloads the files listed in `manifest.txt` into a temporary directory and runs the
+normal install wizard from there. The wizard's prompts still work under `curl … | bash` (it reads
+the terminal directly). Variants:
+
+```bash
+curl -fsSL …/main/bootstrap.sh | bash -s -- --update      # re-deploy/update an existing install
+curl -fsSL …/main/bootstrap.sh | bash -s -- --uninstall   # remove the toolkit
+```
+
+Pin a specific version instead of the latest `main` by exporting `TSUKAI_REF` (a git tag or commit
+sha) before the pipe: `TSUKAI_REF=v0.2.0 curl -fsSL …/bootstrap.sh | bash`.
+
+## Get the repo (local / development)
+
+For development, or to run the test suite, clone instead:
 
 ```bash
 git clone https://github.com/MMoMM-org/miyo-tomo-tsukai.git
@@ -77,13 +99,22 @@ check; it does not exercise the live Kado round-trip.
 
 ## Updating
 
+From a clone:
+
 ```bash
 git pull
 ./update.sh
 ```
 
-`update.sh` re-deploys the skill + hooks to the current VERSION, **preserves your config**, and
-reports the old → new version. `./update.sh --reconfigure` also re-runs the wizard.
+Or remotely, without a clone:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/MMoMM-org/miyo-tomo-tsukai/main/bootstrap.sh | bash -s -- --update
+```
+
+`update.sh` re-deploys **only the artifacts whose `# version:` stamp changed** (the skill bundle is
+keyed off `SKILL.md`), **preserves your config**, and reports each unit's old → new version plus the
+root VERSION. `./update.sh --reconfigure` also re-runs the wizard.
 
 ## Next steps
 

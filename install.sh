@@ -8,6 +8,7 @@
 # Usage: ./install.sh [--defaults] [--global|--repo]
 #   --defaults : non-interactive; requires an existing global-config (else falls back to prompts).
 #                Kado creds via env: TSK_KADO_HOST, TSK_KADO_PORT, TSK_KADO_TOKEN.
+# version: 0.2.0
 
 set -uo pipefail
 TSK_SRC_ROOT="$(cd "$(dirname "$0")" && pwd)"

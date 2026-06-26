@@ -4,6 +4,7 @@
 # Why: after a notable commit, gently suggest capturing an initial Obsidian note.
 # This hook fires on EVERY Bash call, so the non-commit path MUST early-exit fast.
 # macOS bash 3.2 safe; jq-guarded; no network.
+# version: 0.2.0
 
 set -uo pipefail
 
