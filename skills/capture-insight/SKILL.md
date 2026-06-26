@@ -24,7 +24,8 @@ Mode {
 
 Config {  // resolved per key: per-repo → global → built-in default
   inboxPath: string
-  dateFormat: string
+  dateFormat: string        // filename timestamp only
+  createdFormat: string     // `created` frontmatter value (ISO 8601 — date-column friendly)
   extraTags: string[]       // note tag prefix is FIXED (MiYo/Tsukai/<repo>) — not a config key
   kadoServer: string
   autoCapture: boolean
@@ -89,12 +90,14 @@ cfg() { # cfg <key> <default>
 
 INBOX="$(cfg inboxPath '100 Inbox/')"
 DATEF="$(cfg dateFormat '%Y%m%d%H%M')"
+CREATEDF="$(cfg createdFormat '%Y-%m-%d')"
 KADO_SERVER="$(cfg kadoServer 'kado-tsukai')"
 TAG="MiYo/Tsukai/$REPO"   # fixed prefix + repo name; not configurable (stable for Tomo, miyo-tomo#47)
-TS="$(date +"$DATEF")"
+TS="$(date +"$DATEF")"          # compact, sortable — drives the filename
+CREATED="$(date +"$CREATEDF")"  # ISO 8601 — the `created` frontmatter value (date-column friendly)
 HEAD_SHA="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null)"
 WM="$HOME/.claude/cache/tomo-tsukai/$KEY.captured-sha"
-echo "project=$REPO key=$KEY inbox=$INBOX ts=$TS tag=$TAG head=$HEAD_SHA"
+echo "project=$REPO key=$KEY inbox=$INBOX ts=$TS created=$CREATED tag=$TAG head=$HEAD_SHA"
 ```
 
 `extraTags` (a JSON array) — read separately (prefer per-repo if present and non-empty):
@@ -123,7 +126,7 @@ tags:
   - MiYo/Tsukai/<repo>       # fixed prefix + repo name, e.g. MiYo/Tsukai/Tsukai
   - <each extraTag, if any>
 category: <feature|architecture|decision|fix>
-created: "<TS>"              # the dateFormat timestamp from Step 1
+created: <CREATED>          # ISO 8601 (createdFormat) from Step 1 — unquoted, date-parseable
 Summary: "<one-sentence summary>"
 ---
 

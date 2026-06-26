@@ -14,7 +14,7 @@ tags:
   - MiYo/Tsukai/<repo>   # fixed prefix + the repo name (not configurable)
   - <extraTags…>         # zero or more, from config.extraTags
 category: <feature|architecture|decision|fix>
-created: "<timestamp>"   # date formatted with config.dateFormat (default %Y%m%d%H%M)
+created: <date>          # ISO 8601, formatted with config.createdFormat (default %Y-%m-%d)
 Summary: "<one-sentence summary>"
 ---
 
@@ -30,7 +30,7 @@ Summary: "<one-sentence summary>"
 | `title` | Short, human title of the occasion. |
 | `tags` | **Always** includes the fixed `MiYo/Tsukai/<repo>` (the routing identifier for Tomo). Plus any `extraTags`. |
 | `category` | Exactly one of `feature`, `architecture`, `decision`, `fix`. |
-| `created` | The same `dateFormat` timestamp used in the filename. |
+| `created` | An ISO 8601 date (`config.createdFormat`, default `%Y-%m-%d`) — **decoupled** from the filename's compact `dateFormat` stamp, so it renders/sorts cleanly in a Dataview/Obsidian date column. Emitted **unquoted** so it parses as a date. |
 | `Summary` | One sentence; what happened, at a glance. |
 
 ## Body

@@ -40,6 +40,7 @@
 | 2026-06-06 | Implementation complete | Built on feat/capture-insight-toolkit: skill (PICS, /skill-author audited), 2 hooks (10/10 matrix), lib+install/update/uninstall (25/25 lifecycle). bash 3.2 clean. Host Kado e2e left to operator (README). |
 | 2026-06-07 | v1.2: note tag prefix made **fixed** `MiYo/Tsukai/<repo>` (removed config key `tagBase`); `extraTags` stays configurable | Stable, predictable tag simplifies Tomo matching/skill-building (miyo-tomo#47). See ADR-13. |
 | 2026-06-07 | Bugfix: empty `extraTags` CSV no longer writes a 0-byte config (built via `jq -n --arg`); test assertion hardened to check real keys | A latent bug — `jq -R` on empty input broke `--argjson`, so a default install persisted no config; the weak `jq -e .` test passed an empty file. |
+| 2026-06-26 | New config key `createdFormat` (default `%Y-%m-%d`) decouples the `created` frontmatter from the filename `dateFormat`; `created` now emitted as unquoted ISO 8601 | Tomo handoff (spec 025 tag-handler compose): `created` rendered verbatim into a Dev Log table's Date column — the compact `%Y%m%d%H%M` stamp was unreadable and not date-parseable. Filename stamp unchanged. |
 
 ## Context
 

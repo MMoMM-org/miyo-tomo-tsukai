@@ -25,7 +25,8 @@ the install wizard. See "Kado connection" below.
 | Name | Type | Default | Description |
 |------|------|---------|-------------|
 | `inboxPath` | `string` | `100 Inbox/` | Vault folder that capture notes are written to (via Kado). Should end with `/`. |
-| `dateFormat` | `string` | `%Y%m%d%H%M` | `date`-style format for the filename timestamp and the note's `created` field. |
+| `dateFormat` | `string` | `%Y%m%d%H%M` | `date`-style format for the **filename** timestamp (compact and lexically sortable). |
+| `createdFormat` | `string` | `%Y-%m-%d` | `date`-style format for the note's `created` frontmatter value. Decoupled from `dateFormat` and emitted unquoted, so it stays ISO 8601 and parses as a date in Dataview/Obsidian date columns. Use `%Y-%m-%dT%H:%M` to retain time-of-day. |
 | `extraTags` | `string[]` | `[]` | Additional tags applied to every note (comma-separated at the install prompt). |
 | `kadoServer` | `string` | `kado-tsukai` | Name of the Kado MCP server entry (in `~/.claude.json`) the skill writes through. |
 | `autoCapture` | `boolean` | `false` | When `true`, the commit-nudge instructs `/capture-insight --auto` (capture without confirmation). Overridable per repo. |
@@ -51,6 +52,7 @@ The built-in defaults (`config/config.example.json`), which the global config st
 {
   "inboxPath": "100 Inbox/",
   "dateFormat": "%Y%m%d%H%M",
+  "createdFormat": "%Y-%m-%d",
   "extraTags": [],
   "kadoServer": "kado-tsukai",
   "autoCapture": false,

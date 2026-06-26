@@ -170,6 +170,7 @@ ENTITY: Config (JSON; same shape for global + per-repo)
   FIELDS:
     inboxPath: string            # e.g. "100 Inbox/"
     dateFormat: string           # filename timestamp, strftime-style, e.g. "%Y%m%d%H%M"
+    createdFormat: string        # `created` frontmatter value, strftime-style ISO 8601, default "%Y-%m-%d" (decoupled from dateFormat)
     # note tag prefix is FIXED "MiYo/Tsukai/" (not a config key, v1.2) → tag = MiYo/Tsukai/<repo>
     extraTags: string[]          # optional additional tags (default [])
     kadoServer: string           # "kado-tsukai" (MCP entry name)
@@ -189,7 +190,7 @@ ENTITY: Watermark (text file)
 ENTITY: Note (markdown written via kado-write) — built INLINE, vault-agnostic, frontmatter configurable
   FRONTMATTER (minimal default; no owner-specific taxonomy hardcoded):
     title, tags[ MiYo/Tsukai/<repo> (fixed), ...extraTags ], category(feature|architecture|decision|fix),
-    created(<timestamp(dateFormat)>), Summary
+    created(<date(createdFormat)>, ISO 8601, unquoted — decoupled from the filename's dateFormat stamp), Summary
   BODY: "# <Title>\n\n<what / why / consequence / follow-ups>"
   PATH: <inboxPath>/<timestamp(dateFormat)>_<slug>.md
   NOTE: Tomo owns downstream enrichment/routing of MiYo/Tsukai/<repo>-tagged notes (separate Tomo work).

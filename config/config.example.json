@@ -1,6 +1,7 @@
 {
   "inboxPath": "100 Inbox/",
   "dateFormat": "%Y%m%d%H%M",
+  "createdFormat": "%Y-%m-%d",
   "extraTags": [],
   "kadoServer": "kado-tsukai",
   "autoCapture": false,
