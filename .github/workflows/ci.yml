@@ -1,0 +1,32 @@
+name: CI
+
+# Lints and tests the toolkit on every pull request and on pushes to the default
+# branch. The job's name "CI" is the required status check the guard reads —
+# keep the name. Perf or timing tests never belong here (they must not gate a
+# required check). shellcheck, jq and git come preinstalled on ubuntu-latest.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: CI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: shellcheck
+        run: |
+          shellcheck --version
+          shellcheck -x bootstrap.sh install.sh update.sh uninstall.sh lib.sh \
+            hooks/tomo-tsukai/*.sh test/run-tests.sh
+
+      - name: Self-tests
+        run: ./test/run-tests.sh
