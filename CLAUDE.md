@@ -17,7 +17,7 @@ Scaffold stage (2026-06-06). Repo + Docker dev environment set up; the `capture-
 skill, nudge hooks, and install/update/uninstall scripts are not yet built.
 
 ## Rules
-- Use Plan Mode for tasks touching more than 2 files
+- More than 2 files: short plan in chat; features via `/xdd`. No self-started Plan Mode (see `~/Kouzou/standards/general.md`)
 - Commit after every completed task (feature branches only — pre-commit blocks `main`)
 - All scripts bash, macOS bash 3.2 safe (no `${var^}`, no assoc arrays, no `mapfile`); `jq`-guarded; early-exit fast
 - Audit the skill with `/skill-author` before shipping
