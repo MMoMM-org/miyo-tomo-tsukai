@@ -3,7 +3,7 @@ name: capture-insight
 description: Use when a noteworthy coding event occurred — a new feature shipped, an architecture decision or change, or a significant fix — and an initial note should be captured into Obsidian (via the Kado MCP server) for later sifting by Tomo. Triggers include "capture this", "capture insight", "note this decision", the /capture-insight command, and the Tsukai commit-nudge / recap-nudge hooks.
 argument-hint: "[--auto | --recap | --skip]"
 allowed-tools: Bash
-# version: 0.2.0
+# version: 0.2.1
 ---
 
 ## Persona
@@ -151,16 +151,25 @@ If the Kado tool is **not** available, tell the user to complete the Kado prereq
 
 ### 5. Set the watermark
 
-After a successful write:
+After a successful write, fill in the `key` and `head` values Step 1 printed (shell variables do
+not carry over between Bash calls):
 ```bash
+KEY="<key>"; HEAD_SHA="<head>"
+WM="$HOME/.claude/cache/tomo-tsukai/$KEY.captured-sha"
 mkdir -p "$(dirname "$WM")" && printf '%s\n' "$HEAD_SHA" > "$WM"
 echo "watermark set: $KEY -> $HEAD_SHA"
 ```
 
+**Sandbox:** the watermark lives under `~/.claude/`, which a Bash sandbox usually denies for
+writes (`operation not permitted`). Run this command **outside the sandbox from the start**
+(Bash tool: `dangerouslyDisableSandbox: true`) — it writes only the watermark file. If the write
+is still refused, report that the note was written but the watermark was not advanced (the next
+recap will list these commits again); never re-write the note.
+
 ### Recap step (`--recap`)
 
 1. Resolve config (Step 1). `BASE="$(cat "$WM" 2>/dev/null)"`. If absent, seed the watermark to HEAD
-   and report "nothing to recap" (never flood the inbox with old history).
+   (as in Step 5, outside the sandbox) and report "nothing to recap" (never flood the inbox with old history).
 2. `git -C "$ROOT" log "$BASE..HEAD" --pretty='%h %s'`; keep the **notable** ones (subject matches the
    configured `triggerSubjectRegex`, default `^feat(\(.+\))?:|BREAKING CHANGE`).
 3. Read `recapMode` (`cfg recapMode bundled`):
