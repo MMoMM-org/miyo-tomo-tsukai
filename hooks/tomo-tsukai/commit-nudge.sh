@@ -4,7 +4,7 @@
 # Why: after a notable commit, gently suggest capturing an initial Obsidian note.
 # This hook fires on EVERY Bash call, so the non-commit path MUST early-exit fast.
 # macOS bash 3.2 safe; jq-guarded; no network.
-# version: 0.2.0
+# version: 0.2.1
 
 set -uo pipefail
 
@@ -47,7 +47,9 @@ AUTO="$(_cfg autoCapture 'false')"
 SUBJ="$(printf '%s' "$MSG" | head -1)"
 
 # Notable if subject matches the trigger regex OR the body contains BREAKING CHANGE.
-if printf '%s' "$SUBJ" | grep -qiE "$REGEX" || printf '%s' "$MSG" | grep -q 'BREAKING CHANGE'; then
+# Here-strings, not pipes: under pipefail an early-exiting `grep -q` can SIGPIPE the writer
+# and turn a match into a pipeline failure (SC2337).
+if grep -qiE "$REGEX" <<< "$SUBJ" || grep -q 'BREAKING CHANGE' <<< "$MSG"; then
   if [ "$AUTO" = "true" ]; then
     CTX="📝 capture-insight: '$SUBJ' ($REPO) is a notable change and autoCapture is on — run /capture-insight --auto now to record an initial Obsidian note (via Kado, into Tomo's inbox)."
   else

@@ -8,6 +8,9 @@
 #
 # Caller must set TSK_SRC_ROOT (the Tsukai repo root) before sourcing.
 
+# Sourced library: the TSK_* variables are used by the scripts that source it, not here.
+# shellcheck disable=SC2034
+
 # --- deployed-artifact + state locations ---
 TSK_DIR="$HOME/.claude/tomo-tsukai"
 TSK_GLOBAL_CFG="$TSK_DIR/global-config.json"
@@ -20,7 +23,9 @@ TSK_SETTINGS_GLOBAL="$HOME/.claude/settings.json"
 TSK_MCP_FILE="$HOME/.claude.json"
 
 # Hook commands as registered in settings (literal $HOME — Claude Code expands it).
+# shellcheck disable=SC2016
 TSK_COMMIT_CMD='$HOME/.claude/hooks/tomo-tsukai/commit-nudge.sh'
+# shellcheck disable=SC2016
 TSK_RECAP_CMD='$HOME/.claude/hooks/tomo-tsukai/recap-nudge.sh'
 
 # --- prerequisites ---
