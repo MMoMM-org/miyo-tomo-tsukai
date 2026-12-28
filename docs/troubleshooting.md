@@ -23,6 +23,11 @@ history) and the nudge only fires for commits *after* that point. It also stays 
 watermark already equals `HEAD`, or if no commit since the watermark matches the trigger regex. After
 your first capture (or `--skip`), subsequent notable commits will be picked up.
 
+**The note was written, but setting the watermark failed with `operation not permitted`.**
+A Bash sandbox denies writes under `~/.claude/`. The skill writes the watermark outside the sandbox
+for that one command; if your permission mode refuses that too, allow it (or run the `--skip` step
+yourself), otherwise the recap-nudge keeps listing commits you already captured.
+
 **A nudge appeared but no note showed up in my vault.**
 Expected — a nudge is only a reminder; it doesn't write. Run `/capture-insight` to actually capture
 (unless `autoCapture` is on, in which case the commit-nudge runs `--auto` for you).
