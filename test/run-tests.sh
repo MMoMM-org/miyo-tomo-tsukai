@@ -22,7 +22,10 @@ TH="$(mktemp -d)"; TMP="$(mktemp -d)"
 REPO="$TMP/proj"; mkdir -p "$REPO"
 ( cd "$REPO" && git init -q && git config user.email t@t && git config user.name t && echo a>a && git add . && git commit -qm "chore: init" )
 KEY="proj-$(printf '%s' "$REPO" | sha1 | cut -c1-8)"
+# Literal $HOME on purpose: these match the commands install.sh registers in settings.json.
+# shellcheck disable=SC2016
 CMD_C='$HOME/.claude/hooks/tomo-tsukai/commit-nudge.sh'
+# shellcheck disable=SC2016
 CMD_R='$HOME/.claude/hooks/tomo-tsukai/recap-nudge.sh'
 
 echo "== hooks: commit-nudge =="
